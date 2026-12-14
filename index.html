@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-71L2gU02Q/wjCAUozFr+LvIMw2EKrk0ChBnRlPOUtTs=&#x27;; style-src &#x27;sha256-/GSAsSuPzOKbEdHGWVHlrIJYYjlk3LonnS1Vd7pxKCc=&#x27;; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; worker-src &#x27;none&#x27;; frame-src &#x27;none&#x27;"><title>情報探索型RSSリーダー | オフライン確認版</title><style>:root {
+  color-scheme:light; --paper:#FAF8F3; --panel:#FFFFFF; --ink:#202825;
+  --muted:#4D5A56; --line:#C5CEC7; --accent:#29594B; --soft:#E8F0EB;
+  --danger:#A12626; --focus:#174EA6;
+  font-family:system-ui,-apple-system,"Segoe UI","Meiryo",sans-serif;
+  font-size:100%; line-height:1.6; color:var(--ink); background:var(--paper);
+}
+* {box-sizing:border-box}
+body {margin:0;overflow-wrap:anywhere}
+[hidden] {display:none!important}
+button,select {font:inherit}
+button,a,select,summary {-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,[tabindex="-1"]:focus {
+  outline:3px solid var(--focus);outline-offset:3px;
+}
+button:disabled {opacity:.65;cursor:not-allowed}
+a {color:var(--accent)}
+.shell {max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,32px)}
+header {background:var(--panel);border-bottom:1px solid var(--line)}
+header .shell {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:16px;padding-bottom:16px}
+.brand {display:flex;gap:12px;align-items:center;min-width:0}
+.brand-mark {display:grid;place-items:center;width:44px;height:44px;border-radius:8px;background:var(--accent);color:var(--panel);font-size:1.5rem;font-weight:700;flex:none}
+.eyebrow {margin:0;font-size:.875rem;letter-spacing:.06em;color:var(--muted);font-weight:650}
+.brand h1 {font-size:1.25rem;line-height:1.5;margin:4px 0 0}
+.mode {font-size:.875rem;color:var(--accent);font-weight:650;border:1px solid var(--line);padding:4px 8px;border-radius:8px;background:var(--soft)}
+.view-nav {display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.view-nav .button[aria-current="page"] {background:var(--soft);font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+.status-bar {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:center;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:16px}
+.status-bar dl {margin:0;min-width:0}
+.status-bar dt {font-size:.875rem;color:var(--muted)}
+.status-bar dd {margin:4px 0 0;font-weight:650;font-size:1rem}
+.button {cursor:pointer;padding:8px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--accent);color:var(--accent);font-size:1rem;font-weight:650;line-height:1.5;min-height:44px;min-width:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.button:hover:not(:disabled) {background:var(--soft)}
+.button.primary {background:var(--accent);color:var(--panel);border-color:var(--accent)}
+.button.primary:hover:not(:disabled) {background:var(--ink)}
+.layout {display:block;min-width:0}
+.panel {background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:clamp(16px,2.3vw,24px);min-width:0}
+.panel-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.panel-heading h2 {font-size:1.5rem;margin:0;line-height:1.5}
+.panel-heading span {font-size:.875rem;color:var(--muted)}
+.detail,.catalog-detail {font-size:.875rem;color:var(--muted);margin:4px 0}
+.catalog-detail {margin:8px 0 16px;min-height:1.1em}
+.source-list,.article-list,.collection-list {list-style:none;padding:0;margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.source-card,.article-card {border:1px solid var(--line);padding:16px;border-radius:8px;min-width:0}
+.source-title,.article-meta {display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.source-title h3,.collection-row h4 {font-size:1rem;margin:0}
+.id-tag {font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.pill {display:inline-block;font-size:.875rem;border:1px solid var(--line);border-radius:8px;padding:4px 8px;margin:8px 0;color:var(--muted);background:var(--paper)}
+.pill[data-selected="true"] {color:var(--accent);background:var(--soft)}
+.source-card .button {margin-top:12px}
+.source-card details,.collection-row details {font-size:.875rem;color:var(--muted);margin-top:8px}
+.source-card summary,.collection-row summary {cursor:pointer;color:var(--accent);text-decoration:underline;text-underline-offset:.15em}
+.collection-summary {padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--soft);margin:16px 0 24px}
+.collection-summary h3 {font-size:1.125rem;margin:0 0 8px}
+.collection-list {gap:8px}
+.collection-row {border-top:1px solid var(--line);padding-top:8px}
+.collection-row .note {margin-top:8px}
+.article-card h3 {font-size:1.125rem;line-height:1.5;margin:8px 0}
+.source-label {font-size:.875rem;font-weight:650;color:var(--accent)}
+.article-link {display:inline-block;text-decoration:underline;text-underline-offset:.2em;font-size:1rem;font-weight:650;margin-top:12px}
+.article-card .button {margin-top:12px}
+.note {font-size:.875rem;margin:0 0 8px;padding:8px 12px;background:var(--paper);border-radius:8px;color:var(--muted)}
+.note[data-kind="warning"] {color:var(--danger);background:var(--paper);border-left:3px solid var(--danger)}
+.note[data-kind="success"] {color:var(--accent);background:var(--soft)}
+.special {margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.special h3 {margin:0 0 8px;font-size:1rem}
+.special-row {display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.875rem;margin:8px 0}
+.pagination {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+.pagination .detail {margin:0}
+#choose-sources {margin-top:16px}
+.foot {font-size:.875rem;color:var(--muted);margin-top:16px}
+.mock-tools {border:1px dashed var(--accent);border-radius:8px;margin-bottom:16px;padding:12px 16px;background:var(--soft)}
+.mock-tools summary {font-size:.875rem;font-weight:650;cursor:pointer}
+.mock-tools .controls {display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin-top:12px}
+.mock-tools label {display:grid;min-width:0;max-width:100%;font-size:.875rem;gap:4px}
+.mock-tools select {max-width:100%;min-width:0;min-height:44px;border:1px solid var(--accent);border-radius:8px;background:var(--panel);color:var(--ink);padding:8px}
+.original {max-width:760px;margin:0 auto}
+.original h2 {margin:16px 0;font-size:1.5rem}
+.original .note {margin-top:16px}
+@media(max-width:760px) {
+  .status-bar {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .status-bar .button {width:100%}
+  .panel {padding:16px}
+  .mode {max-width:100%}
+}
+@media(max-width:380px) {
+  .shell {padding:12px}
+  .status-bar {grid-template-columns:1fr}
+  .brand-mark {display:none}
+  .panel,.article-card,.source-card,.collection-summary {padding:12px}
+}
+
+/* LEVEL02-only layout; existing P1 layout and visual rules unchanged. */
+.genre-list,.related-choices {list-style:none;padding:0;margin:16px 0;display:flex;gap:12px;flex-wrap:wrap}
+.genre-list .button {min-width:8rem;text-align:left}
+.explore-actions {display:flex;gap:8px;flex-wrap:wrap}
+.explore-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px;align-items:start}
+.explore-region {min-width:0;border:1px solid var(--line);border-radius:8px;padding:16px;background:var(--panel)}
+.explore-region h3 {margin:0 0 12px;font-size:1.2rem}
+.related-region {background:#F5EAD7}
+.related-region .article-card {background:var(--panel)}
+.related-choices li {display:flex;flex-direction:column;gap:4px;max-width:100%}
+.related-labels {display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.explore-region .article-card h4 {font-size:1.0625rem;line-height:1.5;margin:8px 0}
+@media(max-width:800px){.explore-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:380px){.explore-region{padding:12px}.genre-list .button{min-width:0}}
+
+/* Offline review-only presentation; existing design tokens retained. */
+.review-banner {border-left:4px solid var(--accent);padding:12px 16px;background:var(--soft);margin:0 0 20px;border-radius:8px}
+.review-banner p {margin:4px 0}.status-bar{grid-template-columns:repeat(3,minmax(0,1fr))}
+.article-card .pill{margin:4px 6px 4px 0}.genre-list .button{min-width:9rem}.source-card h3{margin:0}.source-card .button{margin-top:8px}
+#original-text{white-space:pre-wrap}.section-intro{margin-bottom:16px}.original-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:600px){.status-bar{grid-template-columns:1fr}.genre-list .button{min-width:0}}
+</style></head><body>
+<header><div class="shell"><div class="brand"><span class="brand-mark" aria-hidden="true">R</span><div><p class="eyebrow">RSS READER / OFFLINE REVIEW</p><h1>情報探索型RSSリーダー</h1></div></div><span class="mode">自作データ・オフライン確認版 v0.2</span></div></header>
+<main class="shell"><div class="review-banner"><strong>書店で本棚を眺めるように、情報を選ぶ。</strong><p>既存の固定自作RSS（2情報源・4記事）を用いた操作確認です。外部RSS取得・実DB・永続保存は行いません。閲覧許可のある環境でのみ使用してください。</p></div><noscript><p class="note" data-kind="warning">JavaScriptが無効です。操作は行えません。</p></noscript>
+<nav class="view-nav" aria-label="主画面"><button class="button" id="nav-articles" type="button" aria-current="page">購読記事</button><button class="button" id="nav-sources" type="button">情報源</button><button class="button" id="nav-genres" type="button">ジャンル探索</button></nav>
+<section class="status-bar" aria-live="polite"><dl><dt>購読情報源</dt><dd id="count">0 / 2</dd></dl><dl><dt>購読記事</dt><dd id="item-count">0 件</dd></dl><dl><dt>保存方式</dt><dd>メモリのみ</dd></dl></section>
+<section class="panel" id="articles-panel" aria-labelledby="articles-heading"><div class="panel-heading"><h2 id="articles-heading" tabindex="-1">購読記事</h2></div><p class="section-intro">自分で選んだ情報源の記事だけを表示します。</p><ul id="article-list" class="article-list"></ul><button id="choose-sources" class="button primary" type="button">情報源を選ぶ</button><p class="foot">配信日時が不明な記事は末尾に表示します。実際の取得状況はこの確認版では扱いません。</p></section>
+<section class="panel" id="sources-panel" hidden aria-labelledby="sources-heading"><div class="panel-heading"><h2 id="sources-heading" tabindex="-1">情報源</h2><button class="button" id="back-articles" type="button">購読記事へ</button></div><p>更新を追いたい情報源を自分で選びます。</p><ul class="source-list" id="source-list"></ul><p class="foot">解除は記事の削除ではありません。ページ再読込で購読は初期化されます。</p></section>
+<section class="panel" id="genres-panel" hidden aria-labelledby="genres-heading"><div class="panel-heading"><h2 id="genres-heading" tabindex="-1">ジャンルを選ぶ</h2><button class="button" id="genres-back" type="button">購読記事へ</button></div><p>購読していなくても興味のある分野から探索できます。</p><ul class="genre-list" id="genre-list"></ul><p class="foot">ジャンル分類と関係は制作者独自の固定自作データ用分類です。探索で購読は変わりません。</p></section>
+<section class="panel" id="explore-panel" hidden aria-labelledby="explore-heading"><div class="panel-heading"><h2 id="explore-heading" tabindex="-1">ジャンル探索</h2><div class="explore-actions"><button class="button" id="previous" type="button">前のジャンルへ</button><button class="button" id="explore-choose" type="button">ジャンルを選び直す</button><button class="button" id="explore-exit" type="button">購読記事へ</button></div></div><div class="explore-grid"><section class="explore-region"><h3 id="current-heading">現在ジャンルの記事</h3><ul class="article-list" id="current-list"></ul></section><section class="explore-region related-region"><h3>直接関連するジャンルの記事</h3><ul class="related-choices" id="related-genres"></ul><ul class="article-list" id="related-list"></ul></section></div><p class="foot">現在ジャンルと関連ジャンルを分けています。複数の関連先に属する記事は1件として表示します。</p></section>
+<section class="panel original" id="original-panel" hidden aria-labelledby="original-heading"><div class="panel-heading"><h2 id="original-heading" tabindex="-1">固定原文見本</h2><button class="button" id="original-back" type="button">元の一覧へ</button></div><h3 id="original-title"></h3><p class="note">記事本文ではなく、元候補に含まれる試験用固定ページの見本です。</p><p id="original-text"></p></section>
+<footer class="foot"><p>学校での閲覧許可・正式提出・製品受入を保証するものではありません。D-054内部確認専用。</p><button class="button" type="button" id="reset">メモリ内の確認状態を初期化</button></footer></main><script>const fixture = {"sources":[{"id":"A","name":"自作探索用A"},{"id":"B","name":"自作探索用B"}],"articles":[{"id":"1","source":"A","guid":"A-001","title":"木造建築の光と風を考える：窓と庇の工夫","published":"2026-12-03T00:00:00Z","genres":["architecture"]},{"id":"2","source":"A","guid":"A-002","title":"季節の草花を楽しむ小さな庭","published":null,"genres":["garden"]},{"id":"3","source":"B","guid":"B-001","title":"歩いて過ごせる広場と街路の計画","published":"2026-12-03T00:00:00Z","genres":["public-space","urban"]},{"id":"4","source":"B","guid":"B-002","title":"地域のバス停と乗り継ぎを考える","published":null,"genres":["transport"]}],"genres":{"architecture":"建築","urban":"都市計画","public-space":"公共空間","transport":"交通","garden":"庭園","heritage":"歴史"},"relations":{"architecture":["urban","public-space","heritage"],"urban":["architecture","transport"],"public-space":["architecture"],"transport":["urban"],"garden":[],"heritage":[]},"original":"外部配信元を使用しない固定fixtureです。"};
+function order(items){return items.slice().sort((a,b)=>a.published===b.published?Number(a.id)-Number(b.id):a.published===null?1:b.published===null?-1:a.published>b.published?-1:1);}
+function subscribed(selection){return order(fixture.articles.filter(a=>selection.has(a.source)));}
+function explore(id){if(!Object.hasOwn(fixture.genres,id))throw Error('unknown genre');const related=fixture.relations[id];return {current:order(fixture.articles.filter(a=>a.genres.includes(id))),related:order(fixture.articles.filter(a=>!a.genres.includes(id)&&a.genres.some(g=>related.includes(g)))),genres:related.slice()};}
+function select(s,id){if(!fixture.sources.some(x=>x.id===id))throw Error('unknown source');const next=new Set(s);if(next.has(id))next.delete(id);else next.add(id);return next;}
+function originalAllowed(a){return a.id==='1'&&a.source==='A'&&a.guid==='A-001';}
+
+(function(){'use strict';
+ const $=id=>document.getElementById(id);let selection=new Set(),view='articles',genre=null,trail=[],returnView=null;
+ function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+ function button(text,fn,cls='button'){const e=node('button',text,cls);e.type='button';e.addEventListener('click',fn);return e;}
+ function note(text){return node('li',text,'note');}
+ function show(v,focus=true){view=v;for(const p of ['articles','sources','genres','explore','original'])$(p+'-panel').hidden=p!==v;for(const p of ['articles','sources','genres'])$('nav-'+p).setAttribute('aria-current',p===v||(p==='genres'&&v==='explore')?'page':'false');render();if(focus)$(v+'-heading').focus({preventScroll:true});}
+ function home(v){genre=null;trail=[];returnView=null;show(v);}
+ function go(g,remember=false){if(remember&&genre!==null&&genre!==g)trail.push(genre);else if(!remember)trail=[];genre=g;show('explore');}
+ function card(a){const li=node('li',undefined,'article-card');li.append(node('p',fixture.sources.find(s=>s.id===a.source).name,'source-label'),node('h3',a.title),node('p','配信日時：'+(a.published||'不明'),'detail'),node('p','出典：自作fixture / '+a.source,'detail'));
+ for(const g of a.genres)li.append(node('span',fixture.genres[g],'pill'));
+ const p=node('span',selection.has(a.source)?'購読中':'未購読','pill');p.dataset.selected=String(selection.has(a.source));li.append(p);
+ if(originalAllowed(a)){li.append(node('p','固定試験用原文（本文未整備）','detail'),button('原文見本を読む',()=>{returnView=view; $('original-title').textContent=a.title;$('original-text').textContent=fixture.original;show('original');}));}else li.append(node('p','この試験記事の原文リンクは未提供です。','detail'));return li;}
+ function fill(list,items,empty){list.replaceChildren(...(items.length?items.map(card):[note(empty)]));}
+ function render(){const n=subscribed(selection);$('count').textContent=String(selection.size)+' / '+fixture.sources.length;$('item-count').textContent=n.length+' 件';
+ if(view==='articles'){fill($('article-list'),n,selection.size?'該当する記事はありません。':'情報源を選んで購読してください。');$('choose-sources').hidden=selection.size>0;}
+ if(view==='sources'){$('source-list').replaceChildren(...fixture.sources.map(s=>{const li=node('li',undefined,'source-card');li.append(node('h3',s.name),node('p','自作データ・'+(selection.has(s.id)?'購読中':'未購読'),'detail'));const b=button(selection.has(s.id)?'購読を解除':'購読する',()=>{selection=select(selection,s.id);render();const target=document.getElementById('sub-'+s.id);if(target)target.focus();});b.id='sub-'+s.id;b.setAttribute('aria-label',s.name+'を'+(selection.has(s.id)?'購読解除':'購読'));li.append(b);return li;}));}
+ if(view==='genres'){$('genre-list').replaceChildren(...Object.entries(fixture.genres).map(([id,name])=>{const li=node('li');li.append(button(name,()=>go(id)));return li;}));}
+ if(view==='explore'){const data=explore(genre);$('explore-heading').textContent=fixture.genres[genre]+'の探索';$('current-heading').textContent=fixture.genres[genre]+'の記事';$('previous').disabled=trail.length===0;fill($('current-list'),data.current,'このジャンルに該当する記事はありません。');fill($('related-list'),data.related,'直接関連する記事はありません。');$('related-genres').replaceChildren(...data.genres.map(g=>{const li=node('li');li.append(button(fixture.genres[g]+'へ',()=>go(g,true)));return li;}));}
+ }
+ for(const p of ['articles','sources','genres'])$('nav-'+p).addEventListener('click',()=>home(p));$('choose-sources').addEventListener('click',()=>home('sources'));$('back-articles').addEventListener('click',()=>home('articles'));$('genres-back').addEventListener('click',()=>home('articles'));$('explore-exit').addEventListener('click',()=>home('articles'));$('explore-choose').addEventListener('click',()=>home('genres'));$('previous').addEventListener('click',()=>{if(trail.length){genre=trail.pop();show('explore');}});$('original-back').addEventListener('click',()=>{const v=returnView;returnView=null;show(v==='explore'&&genre!==null?'explore':'articles');});$('reset').addEventListener('click',()=>{selection=new Set();home('articles');});show('articles',false);
+})();</script></body></html>

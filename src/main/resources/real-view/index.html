@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>RSS Reader | LEVEL01 実RSS連携候補</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/core.js"></script>
+  <script defer src="js/read-contract.js"></script>
+  <script defer src="js/http-api.js"></script>
+  <script defer src="js/real-config.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body data-mode="real">
+  <header><div class="shell"><div class="brand"><span class="brand-mark" aria-hidden="true">R</span><div><p class="eyebrow">RSS READER / LEVEL01</p><h1>情報探索型RSSリーダー</h1></div></div><span class="mode" id="mode-label">実RSS接続停止中</span></div></header>
+  <main class="shell">
+    <noscript><p class="note" data-kind="warning">JavaScriptが無効のため、状態を確認できません。</p></noscript>
+    <div id="reader">
+      <nav class="view-nav" aria-label="主画面">
+        <button type="button" class="button" id="nav-articles" aria-controls="articles-panel" aria-current="page">購読記事</button>
+        <button type="button" class="button" id="nav-sources" aria-controls="sources-panel" aria-current="false">情報源</button>
+      </nav>
+      <section id="subscription-status" class="status-bar" aria-label="現在の確認状態" aria-live="polite">
+        <dl><dt>購読設定</dt><dd id="storage-status">未読取</dd></dl>
+        <dl><dt>情報源・提供条件</dt><dd id="catalog-status">未取得</dd></dl>
+        <dl><dt>記事一覧</dt><dd id="article-status">未取得</dd></dl>
+        <button type="button" id="refresh" class="button primary">一覧・設定を再確認</button>
+      </section>
+      <div id="operation" aria-live="polite"></div>
+      <div class="layout">
+        <section class="panel" id="articles-panel" aria-labelledby="articles-heading">
+          <div class="panel-heading"><h2 id="articles-heading" tabindex="-1">購読記事</h2><span>購読：<span id="selection-count">不明</span></span></div>
+          <p class="detail">自分で選んだ情報源の記事だけを表示します。</p>
+          <section class="collection-summary" aria-labelledby="collection-heading">
+            <h3 id="collection-heading">取得状況</h3>
+            <ul id="collection-list" class="collection-list"><li>取得状況は未確認です。</li></ul>
+          </section>
+          <ul id="article-list" class="article-list"></ul><nav id="pagination" class="pagination" aria-label="記事一覧のページ"></nav>
+          <button class="button primary" type="button" id="choose-sources" hidden>情報源を選ぶ</button>
+          <p class="foot">配信日時が不明な記事は取得日時で補いません。取得結果と現在の提供可否は別に扱います。</p>
+        </section>
+        <section class="panel" id="sources-panel" aria-labelledby="sources-heading" hidden>
+          <div class="panel-heading"><h2 id="sources-heading" tabindex="-1">情報源</h2><button class="button" type="button" id="back-articles">購読記事へ</button></div>
+          <p class="detail">更新を追いたい情報源を自分で選びます。</p>
+          <p id="catalog-detail" class="catalog-detail"></p>
+          <ul id="source-list" class="source-list"></ul><div id="special-settings"></div>
+          <p class="foot" id="storage-explanation">購読設定は実RSS専用の名前空間・同一オリジン・同一専用ブラウザプロファイル内に保存されます。自作版の設定には触れません。共有プロファイルでは人物ごとの分離はありません。購読解除は共有記事の削除ではありません。</p>
+        </section>
+      </div>
+    </div>
+    <footer class="foot">D-052 実RSS候補 v0.4 ｜ ジャンル分類・関連ジャンルは制作者独自の判断であり、情報提供元による公式分類ではありません。現段階では探索機能を提供していません。</footer>
+  </main>
+</body>
+</html>

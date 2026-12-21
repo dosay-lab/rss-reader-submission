@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>RSS Reader | LEVEL02 手動RSS統合</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/core.js"></script>
+  <script defer src="js/read-contract.js"></script>
+  <script defer src="js/explore-core.js"></script>
+  <script defer src="js/http-api.js"></script>
+  <script defer src="js/real-config.js"></script>
+  <script defer src="js/explore-ui.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body data-mode="real">
+  <header><div class="shell"><div class="brand"><span class="brand-mark" aria-hidden="true">R</span><div><p class="eyebrow">RSS READER / LEVEL02</p><h1>情報探索型RSSリーダー</h1></div></div><span class="mode" id="mode-label">手動RSS・非公開ローカル利用</span></div></header>
+  <main class="shell">
+    <p class="note">手動保存XMLの承認済み最小項目を表示します。本文・画像は保存しません。分類・関連付けは卒業制作の制作者によるもので、提供元の分類ではありません。自動取得は停止中です。</p>
+    <noscript><p class="note" data-kind="warning">JavaScriptが無効のため、状態を確認できません。</p></noscript>
+    <div id="reader">
+      <nav class="view-nav" aria-label="主画面">
+        <button type="button" class="button" id="nav-articles" aria-controls="articles-panel" aria-current="page">購読記事</button>
+        <button type="button" class="button" id="nav-sources" aria-controls="sources-panel" aria-current="false">情報源</button>
+        <button type="button" class="button" id="nav-genres" aria-controls="genres-panel explore-panel" aria-current="false">ジャンル探索</button>
+      </nav>
+      <section id="subscription-status" class="status-bar" aria-label="現在の確認状態" aria-live="polite">
+        <dl><dt>購読設定</dt><dd id="storage-status">未読取</dd></dl>
+        <dl><dt>情報源・提供条件</dt><dd id="catalog-status">未取得</dd></dl>
+        <dl><dt>記事一覧</dt><dd id="article-status">未取得</dd></dl>
+        <button type="button" id="refresh" class="button primary">一覧・設定を再確認</button>
+      </section>
+      <div id="operation" aria-live="polite"></div>
+      <!-- MOCK_TOOLS -->
+      <div class="layout">
+        <section class="panel" id="articles-panel" aria-labelledby="articles-heading">
+          <div class="panel-heading"><h2 id="articles-heading" tabindex="-1">購読記事</h2><span>購読：<span id="selection-count">不明</span></span></div>
+          <p class="detail">自分で選んだ情報源の記事だけを表示します。</p>
+          <section class="collection-summary" aria-labelledby="collection-heading">
+            <h3 id="collection-heading">手動取込状況</h3>
+            <ul id="collection-list" class="collection-list"><li>手動取込状況は未確認です。</li></ul>
+          </section>
+          <ul id="article-list" class="article-list"></ul><nav id="pagination" class="pagination" aria-label="記事一覧のページ"></nav>
+          <button class="button primary" type="button" id="choose-sources" hidden>情報源を選ぶ</button>
+          <p class="foot">配信日時が不明な記事は取込日時で補いません。取得結果と現在の提供可否は別に扱います。</p>
+        </section>
+        <section class="panel" id="sources-panel" aria-labelledby="sources-heading" hidden>
+          <div class="panel-heading"><h2 id="sources-heading" tabindex="-1">情報源</h2><button class="button" type="button" id="back-articles">購読記事へ</button></div>
+          <p class="detail">更新を追いたい情報源を自分で選びます。</p>
+          <p id="catalog-detail" class="catalog-detail"></p>
+          <ul id="source-list" class="source-list"></ul><div id="special-settings"></div>
+          <p class="foot" id="storage-explanation">購読設定は同一オリジン・同一ブラウザプロファイル内に保存されます。共有プロファイルでは人物ごとの分離はありません。購読解除は共有記事の削除ではありません。</p>
+        </section>
+        <section class="panel" id="genres-panel" aria-labelledby="genres-heading" hidden>
+          <div class="panel-heading"><h2 id="genres-heading" tabindex="-1">ジャンルを選ぶ</h2><button class="button" type="button" id="genres-back">購読記事へ</button></div>
+          <p class="detail">気になる分野を選んで、本棚を眺めるように記事を探します。購読していなくても探索できます。</p>
+          <p id="genre-status" class="note" role="status">未取得</p>
+          <ul id="genre-list" class="genre-list"></ul>
+          <button class="button" type="button" id="genres-refresh">ジャンルを再確認</button>
+          <p class="foot">探索で購読設定は変更されません。分類は記事の完全一致に基づく制作者の審査結果です。未分類記事を推測でジャンルに入れません。</p>
+        </section>
+        <section class="panel" id="explore-panel" aria-labelledby="explore-heading" hidden>
+          <div class="panel-heading"><h2 id="explore-heading" tabindex="-1">ジャンル探索</h2><div class="explore-actions"><button class="button" type="button" id="explore-previous" disabled>前のジャンルへ</button><button class="button" type="button" id="explore-choose">ジャンルを選び直す</button><button class="button" type="button" id="explore-exit">購読記事へ</button></div></div>
+          <p id="explore-status" class="note" role="status">未取得</p>
+          <button class="button" type="button" id="explore-refresh">探索を再確認</button>
+          <div class="explore-grid">
+            <section class="explore-region" aria-labelledby="current-heading"><h3 id="current-heading" tabindex="-1">現在ジャンルの記事</h3><ul id="current-list" class="article-list"></ul><nav id="current-pagination" class="pagination" aria-label="現在ジャンルのページ"></nav></section>
+            <section class="explore-region related-region" aria-labelledby="related-heading"><h3 id="related-heading" tabindex="-1">直接関連するジャンルの記事</h3><ul id="related-genres" class="related-choices" aria-label="直接関連するジャンル"></ul><ul id="related-list" class="article-list"></ul><nav id="related-pagination" class="pagination" aria-label="関連ジャンルのページ"></nav></section>
+          </div>
+          <p class="foot">現在と関連は別の一覧です。複数の関連先に属する記事は関連欄で1回表示します。移動や原文閲覧だけでは購読設定を変更しません。</p>
+        </section>
+      </div>
+    </div>
+    <!-- MOCK_ORIGINAL -->
+    <footer class="foot">D-059 手動実RSS・LEVEL02統合候補 v0.2 ｜ 正式製品・公開用ではありません。</footer>
+  </main>
+</body>
+</html>

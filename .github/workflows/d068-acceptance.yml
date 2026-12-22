@@ -37,6 +37,8 @@ jobs:
           done
           mkdir -p target/ci-tests/live
           java -cp "$TCP" fixture.LiveD066Test "$GITHUB_WORKSPACE/target/ci-tests/live"
+          mkdir -p target/ci-tests/load
+          java -cp "$TCP" fixture.D069BoundedStoreLoadTest "$GITHUB_WORKSPACE/target/ci-tests/load"
       - name: Create tested release
         shell: bash
         run: |

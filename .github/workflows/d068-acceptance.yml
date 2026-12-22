@@ -1,0 +1,57 @@
+name: D068 acceptance and runnable JAR rebuild
+on:
+  push:
+    branches: [main]
+    paths: ['src/**','pom.xml','integration-tests/**','scripts/**','.github/workflows/d068-acceptance.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: d068-main
+  cancel-in-progress: true
+jobs:
+  verify:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B -ntp clean package
+      - name: Offline regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p target/ci-libs target/ci-tests target/ci-classes
+          (cd target/ci-libs && jar xf ../rss-fixture-prototype-0.6.0.jar BOOT-INF/lib)
+          CP="$GITHUB_WORKSPACE/target/classes:$GITHUB_WORKSPACE/target/ci-libs/BOOT-INF/lib/*"
+          javac --release 21 -encoding UTF-8 -cp "$CP" -d target/ci-classes integration-tests/*.java
+          TCP="$GITHUB_WORKSPACE/target/ci-classes:$CP"
+          for name in IntegratedDeltaTest D061SelectionTest D062MappingTest SubmissionAcceptanceTest D068ExplorationLimitsTest; do
+            mkdir -p "target/ci-tests/$name"
+            (cd "target/ci-tests/$name" && java -cp "$TCP" "fixture.$name")
+          done
+          mkdir -p target/ci-tests/live
+          java -cp "$TCP" fixture.LiveD066Test "$GITHUB_WORKSPACE/target/ci-tests/live"
+      - name: Create tested release
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp target/rss-fixture-prototype-0.6.0.jar app/rss-reader.jar
+          python3 scripts/extract_notices.py
+          python3 scripts/release_manifest.py
+      - name: Publish verified JAR and notice files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add app/rss-reader.jar MANIFEST.sha256 docs/THIRD-PARTY-NOTICES.md docs/third-party
+          if ! git diff --cached --quiet; then
+            git commit -m 'D068: tested release JAR, notice files and manifest'
+            git push origin HEAD:main
+          fi

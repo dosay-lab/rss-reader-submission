@@ -7,7 +7,7 @@ import java.security.MessageDigest;
 
 /** Pure bounded candidate model. No Spring, DB, network, storage or user settings. */
 public final class IntegratedExplorationModel {
-    public static final int MAX_GENRES = 12, MAX_ARTICLES = RealStoreModel.TOTAL_LIMIT, MAX_RELATIONS = 36;
+    public static final int MAX_GENRES = 12, MAX_ARTICLES = RealStoreModel.TOTAL_LIMIT + 108, MAX_RELATIONS = 36;
     public record Genre(String id, String name, boolean selectable) {
         Map<String,Object> dto() { return Map.of("genreId", id, "name", name, "selectable", selectable); }
     }

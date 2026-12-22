@@ -14,7 +14,7 @@ with zipfile.ZipFile(JAR) as outer:
   with zipfile.ZipFile(io.BytesIO(data)) as inner:
    for x in sorted((x for x in inner.infolist() if REGEX.fullmatch(x.filename) and x.file_size<=1_000_000),key=lambda x:x.filename):
     body=inner.read(x);name=x.filename.split('/')[-1];dep=d.filename.split('/')[-1]
-    dest=DEST/dep/name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(body)
+    dest=DEST/dep.removesuffix('.jar')/name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(body)
     count+=1;lines.append('- '+dep+'/'+name+' SHA-256 '+hashlib.sha256(body).hexdigest())
 lines.append('');lines.append(f'Extracted {count} notices from {len(deps)} dependencies.')
 (ROOT/'docs'/'THIRD-PARTY-NOTICES.md').write_text('\n'.join(lines)+'\n',encoding='utf8')

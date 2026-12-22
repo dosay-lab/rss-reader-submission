@@ -24,3 +24,7 @@ Windowsは`START-WINDOWS.cmd`、`CHECK-WINDOWS.cmd`、`SYNC-WINDOWS.cmd`（停�
 ## 2026-12-21 Windows本人確認（D-067追補）
 
 ユーザー本人が「起動した／実RSS記事が表示された／原文リンクが開けた」と報告。これによりWindowsでの手動閲覧について本人確認済み。開発側による画面/ネットワークログの独立取得はない。配信元別の実取得成功、SRC-02記事、GitHub新規clone、再起動後の永続化は未確認。`docs/WINDOWS-USER-TEST-20261221.md`を参照。
+
+## D-068〜D-070（2026-12-22）追補
+
+GitHub Actionsで独立Java21ソースビルド、既存回帰と新規D-068モデル6/6、D-069合成900+自作108のH2閉鎖・再開とJava API p95測定、D-070 Chromium自作データUI16/16を実測。D-069探索Java APIのp95は20回約50.752/53.257ms。正式な1000件HTTP全体受入と実RSS R縦断は別。ライセンス通知の実ファイルは自動生成CI成功後に確認する。詳細 docs/D068-D070-ACCEPTANCE.md。

@@ -39,6 +39,20 @@ jobs:
           java -cp "$TCP" fixture.LiveD066Test "$GITHUB_WORKSPACE/target/ci-tests/live"
           mkdir -p target/ci-tests/load
           java -cp "$TCP" fixture.D069BoundedStoreLoadTest "$GITHUB_WORKSPACE/target/ci-tests/load"
+      - name: Measure full HTTP requests with synthetic 1008-item H2
+        run: python3 scripts/http_load_ci.py
+      - name: Observe current fixed official RSS over network
+        run: python3 scripts/live_observation.py
+        continue-on-error: true
+        timeout-minutes: 5
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d073-http-live-evidence
+          path: |
+            target/http-load-evidence.json
+            target/live-observation/summary.json
+          if-no-files-found: ignore
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

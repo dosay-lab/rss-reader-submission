@@ -2,7 +2,7 @@ name: D068 acceptance and runnable JAR rebuild
 on:
   push:
     branches: [main]
-    paths: ['src/**','pom.xml','integration-tests/**','scripts/**','.github/workflows/d068-acceptance.yml']
+    paths: ['src/**','pom.xml','integration-tests/**','scripts/**','docs/**','README.md','.github/workflows/d068-acceptance.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -39,6 +39,21 @@ jobs:
           java -cp "$TCP" fixture.LiveD066Test "$GITHUB_WORKSPACE/target/ci-tests/live"
           mkdir -p target/ci-tests/load
           java -cp "$TCP" fixture.D069BoundedStoreLoadTest "$GITHUB_WORKSPACE/target/ci-tests/load"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated browser test dependencies
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Browser UI acceptance with self-authored data only
+        run: node scripts/browser_acceptance.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d068-browser-evidence
+          path: target/browser-evidence/
+          if-no-files-found: ignore
       - name: Create tested release
         shell: bash
         run: |

@@ -26,7 +26,7 @@ async function stop(proc){
  proc.stdin.write('STOP\n');await Promise.race([once(proc,'exit'),sleep(20000).then(()=>{throw Error('STOP_TIMEOUT');})]);
  ok(proc.exitCode===0,'Graceful stop exit0');
 }
-function link(page,h){return page.locator('a[href="#'+h+'"]');}
+function link(page,h){return page.locator('a[href="#'+h+'"]').first();}
 async function screen(page,title){await page.waitForFunction(t=>document.getElementById('screen-title')?.textContent===t,title,{timeout:10000});}
 try{
  java('init');java('import-self');java('check');
